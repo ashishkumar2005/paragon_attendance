@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Paragon Attendance</title>
+<meta name="claude:search" content="A school attendance register for teachers. Choose a class such as 8th Gems or 8th Pearls, add students, and mark each one Present (green) or Absent (red) for a date. When every student is marked an Attendance Marked button saves the day. Optional face recognition: enrol a student face with parental consent, then scan a class photo to set recognised students to Present. White sidebar, navy and sky blue colours.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#2f4156;--teal:#567c8d;--sky:#c8d9e6;--beige:#f5efeb;--bg:#f5efeb;--white:#fff;--ink:#2f4156;--mute:#567c8d;--line:#c8d9e6;--tint:#eaf1f6;--stat:#c8d9e6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f2d3b;--white:#2a3b4d;--ink:#f5efeb;--mute:#a9c0cd;--line:#3b4f63;--tint:#35506a;--stat:#35506a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1f2d3b;--white:#2a3b4d;--ink:#f5efeb;--mute:#a9c0cd;--line:#3b4f63;--tint:#35506a;--stat:#35506a;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:Figtree,system-ui,sans-serif;background:var(--navy);color:var(--ink);font-size:15px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.app{display:flex;gap:14px;min-height:100vh;padding:14px}
+aside{width:250px;flex:none;padding:18px 14px;background:#fff;color:var(--navy);border-radius:22px;display:flex;flex-direction:column;gap:6px}
+.logo{display:flex;align-items:center;gap:12px;font-size:17px;line-height:1.25;font-weight:600;margin:0 0 20px;padding:14px;background:#fff;border:1px solid var(--sky);border-radius:14px;box-shadow:0 2px 10px rgba(47,65,86,.12)}
+.logo img{width:48px;height:48px;flex:none;object-fit:contain}
+aside h4{font-weight:400;color:var(--teal);margin:8px 12px 6px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.cls{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:11px 12px;border-radius:8px;border:0;border-left:3px solid transparent;background:none;color:var(--navy);text-align:left;font-size:16px}
+.cls small{color:var(--teal);font-size:13px}
+.cls.on{background:var(--sky);border-left-color:var(--navy);font-weight:500}
+.bk{margin-top:auto;padding:12px;border-top:1px solid var(--sky)}.bk p{margin:0 0 8px;font-size:13px;color:var(--teal)}.bk p.warn{color:#d6453d;font-weight:500}.btn.sm{padding:7px 12px;font-size:13px}
+#saveErr{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;max-width:min(560px,92vw);background:#d6453d;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none;gap:12px;align-items:center;font-size:14px}#saveErr button{background:#fff;color:#d6453d;border:0;border-radius:8px;padding:6px 10px;font-weight:600;flex:none}
+.racts{display:flex;gap:10px;justify-content:flex-end}
+.link{background:none;border:0;color:var(--teal);font-size:14px;padding:4px 6px;text-decoration:underline}
+main{flex:1;min-width:0;background:var(--bg);border-radius:22px;padding:24px 26px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.top h1{font-size:20px;font-weight:600;margin:0}
+.top h1 span{display:block;font-size:14px;font-weight:400;color:var(--mute);margin-top:2px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:999px;padding:9px 18px;font-weight:500}
+.btn.alt{background:var(--white);color:var(--ink);border-color:var(--ink)}
+.date{border:1px solid var(--line);background:var(--white);border-radius:999px;padding:8px 14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.stat{border-radius:12px;padding:16px 18px;background:var(--stat);display:flex;align-items:center;gap:12px}
+.stat:nth-child(even){background:var(--white);border:1px solid var(--line)}
+.stat i{width:14px;height:14px;border-radius:50%;background:var(--navy);flex:none}
+.stat b{font-size:24px;font-weight:600;display:block;line-height:1.1}
+.stat small{color:var(--mute);font-size:13px}
+.P{--c:#2e9e5b}.A{--c:#d6453d}.L{--c:#2f6fd0}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:70px minmax(140px,1fr) auto 120px;align-items:center;gap:10px;padding:10px 16px;background:var(--white);border:1px solid var(--line);border-radius:12px}
+.row.head{background:var(--sky);color:var(--navy);font-weight:500;padding:12px 16px}
+.no{color:var(--navy);font-weight:600}
+.nm{font-weight:500;font-size:16px}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opt{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:6px 12px 6px 8px;border-radius:999px;font-size:14px;color:var(--ink)}
+.opt i{width:22px;height:22px;border-radius:50%;border:2px solid var(--c);display:grid;place-items:center;color:#fff;font-size:12px;font-style:normal}
+.opt.on{background:var(--tint)}
+.opt.on i{background:var(--c)}
+.opt:disabled{cursor:default;opacity:.55}.opt.on:disabled{opacity:1}
+.rm{justify-self:end;border:0;background:none;color:var(--mute);font-size:13px;text-decoration:underline}
+.foot{margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:12px;background:var(--white);border:1px solid var(--line)}
+.pdfrow{margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pdfrow small{color:var(--mute);font-size:13px}
+.foot.done{background:#e3f3ea;border-color:#2e9e5b;color:#1f6b3d}
+.big{background:#2e9e5b;border-color:#2e9e5b;font-size:16px;padding:12px 26px}
+.empty{text-align:center;color:var(--mute);padding:40px 10px;background:var(--white);border:1px dashed var(--line);border-radius:12px}
+dialog{border:0;border-radius:16px;padding:24px;background:var(--white);color:var(--ink);width:min(92vw,400px)}
+dialog::backdrop{background:rgba(20,30,40,.45)}
+dialog label{display:block;font-size:14px;margin:12px 0 4px;color:var(--mute)}
+dialog input,dialog textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--white)}
+dialog textarea{min-height:140px}
+.face{margin-left:8px;border:1px solid var(--line);background:var(--white);color:var(--mute);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:400}
+.face.ok{color:#1f6b3d;border-color:#2e9e5b;background:#e3f3ea}
+.ftag{font-size:12px;color:#1f6b3d;font-weight:400;margin-top:2px}
+.msg{font-size:14px;margin-top:12px;color:var(--mute);min-height:20px}.msg.err{color:#d6453d}
+dialog.wide{width:min(92vw,460px)}
+#sCv{display:none;max-width:100%;border-radius:10px;margin-top:12px}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+@media(max-width:900px){.app{padding:0;flex-direction:column;gap:0}aside{width:auto;border-radius:0 0 22px 22px}main{border-radius:22px 22px 0 0;padding:18px 14px}.stats{grid-template-columns:1fr 1fr}.row{grid-template-columns:52px 1fr auto;row-gap:4px}.row .opts{grid-column:1/-1;order:5}.row.head .opts{display:none}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js" defer></script>
+</head>
+<body>
+<div class="app">
+<aside>
+ <div class="logo"><img id="sideLogo" src="data:," alt="Paragon Sr. Sec. School logo"><span>Paragon Senior Secondary School, 71</span></div>
+ <h4>Classes <button class="link" data-a="addcls">Add class</button></h4>
+ <div id="classes"></div>
+ <div class="bk"><h4 style="margin:8px 0 6px">Backup</h4><p id="bkInfo">Last backup: never</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt sm" data-a="backup">Download backup</button><button class="btn alt sm" data-a="restore">Restore</button></div><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+</aside>
+<main id="main"></main>
+</div>
+<dialog id="dStu">
+ <h3 style="margin:0" id="stuTitle">Add student</h3>
+ <label for="sroll">Roll number</label>
+ <input id="sroll" autocomplete="off" placeholder="e.g. 12">
+ <label for="sname">Student name</label>
+ <input id="sname" autocomplete="off" placeholder="e.g. Aarav Sharma">
+ <p id="stuMsg" style="color:#d6453d;font-size:14px;margin:8px 0 0;min-height:18px"></p>
+ <p id="stuDone" style="color:var(--mute);font-size:14px;margin:4px 0 0"></p>
+ <div class="acts"><button class="btn alt" data-a="close">Close</button><button class="btn alt" data-a="savenext" id="stuNext">Save and add next</button><button class="btn" data-a="savestu">Save</button></div>
+</dialog>
+<div id="saveErr" role="alert"><span>Could not save! The browser's storage is full or blocked, so this change will be lost when the page closes. Download a backup now.</span><button data-a="backup">Download backup</button></div>
+<dialog id="dRestore">
+ <h3 style="margin:0">Restore backup</h3>
+ <p id="rsInfo" style="margin:12px 0 0"></p>
+ <p style="color:#d6453d;font-size:14px;margin:8px 0 0">This replaces all students, faces and attendance now on this computer with the backup.</p>
+ <div class="acts"><button class="btn alt" data-a="close">Cancel</button><button class="btn" data-a="dorestore">Replace with backup</button></div>
+</dialog>
+<dialog id="dCls">
+ <h3 style="margin:0">Add class</h3>
+ <label for="cname">Class name</label>
+ <input id="cname" placeholder="8th Rubies">
+ <div class="acts"><button class="btn alt" data-a="close">Cancel</button><button class="btn" data-a="savecls">Add class</button></div>
+</dialog>
+<dialog id="dFace" class="wide">
+ <h3 id="fTitle" style="margin:0">Enrol face</h3>
+ <p style="color:var(--mute);font-size:14px;margin:8px 0 0">The photo is not saved. Only a numeric face fingerprint is kept in this browser.</p>
+ <label style="display:flex;gap:8px;align-items:flex-start;margin-top:14px;color:var(--ink)"><input type="checkbox" id="fConsent" style="width:auto;margin-top:3px"><span>Written parental consent for storing this student’s face data has been received.</span></label>
+ <label for="fPhoto">Clear front-facing photo (add 2 or 3 for better results)</label>
+ <input type="file" id="fPhoto" accept="image/*">
+ <div style="margin-top:10px"><button class="btn alt" data-a="fcam">Or take a photo with the camera</button></div>
+ <div id="fCamBox" style="display:none;position:relative;margin-top:10px"><video id="fVid" playsinline muted style="width:100%;border-radius:10px;background:#000;display:block"></video><button class="btn" data-a="fsnap" style="position:absolute;left:50%;bottom:10px;transform:translateX(-50%)">Click photo</button></div>
+ <div class="msg" id="fMsg" role="status"></div>
+ <div class="acts"><button class="btn alt" data-a="rmf" id="fRm">Remove face data</button><button class="btn alt" data-a="close">Close</button><button class="btn" data-a="savef" id="fSave">Save face</button></div>
+</dialog>
+<dialog id="dLive" class="wide">
+ <h3 style="margin:0">Live camera attendance</h3>
+ <p style="color:var(--mute);font-size:14px;margin:8px 0 0">Students look at the camera one at a time. Each recognised student is set to Present. Nothing is recorded or saved.</p>
+ <div style="position:relative;margin-top:12px"><video id="lVid" playsinline muted style="width:100%;border-radius:10px;background:#000;display:block"></video><canvas id="lCv" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
+ <div class="msg" id="lMsg" role="status"></div>
+ <div id="lList" style="font-size:14px;margin-top:6px;color:#1f6b3d"></div>
+ <div class="acts"><button class="btn" data-a="close">Stop camera</button></div>
+</dialog>
+<dialog id="dScan" class="wide">
+ <h3 style="margin:0">Scan class photo</h3>
+ <p style="color:var(--mute);font-size:14px;margin:8px 0 0">Recognised students are set to Present. You check every row before saving.</p>
+ <label for="sPhoto">Class photo (one or more)</label>
+ <input type="file" id="sPhoto" accept="image/*" multiple>
+ <canvas id="sCv"></canvas>
+ <div class="msg" id="sMsg" role="status"></div>
+ <div class="acts"><button class="btn alt" data-a="close">Close</button><button class="btn" id="sApply" data-a="applyscan" disabled>Mark recognised as Present</button></div>
+</dialog>
+<script>
+function p(n){return n<10?"0"+n:""+n}
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var DB=null;try{DB=JSON.parse(localStorage.getItem("att-v2"))}catch(e){}
+if(!DB||!DB.classes)DB={classes:[{id:1,name:"8th Gems",students:[]},{id:2,name:"8th Pearls",students:[]}],att:{},nid:10};
+var cur=DB.classes[0].id,date=todayStr(),pend=null;
+function save(){var ok=true;try{localStorage.setItem("att-v2",JSON.stringify(DB))}catch(e){ok=false}var b=document.getElementById("saveErr");if(b)b.style.display=ok?"none":"flex";return ok}
+function compactFaces(){DB.classes.forEach(function(c){c.students.forEach(function(s){if(s.faces)s.faces=s.faces.map(function(f){return Array.prototype.map.call(f,function(v){return Math.round(v*1e4)/1e4})})})})}
+compactFaces();
+
+function C(){return DB.classes.filter(function(c){return c.id===cur})[0]||DB.classes[0]}
+function key(){return C().id+"|"+date}
+function rec(){return DB.att[key()]||{marks:{},done:null}}
+function wr(){if(!DB.att[key()])DB.att[key()]={marks:{},done:null};return DB.att[key()]}
+function shift(n){var d=new Date(date+"T00:00:00");d.setDate(d.getDate()+n);date=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());render()}
+function render(){
+ var c=C(),r=rec(),n=c.students.length,cnt={P:0,A:0,L:0};
+ c.students.forEach(function(s){var m=r.marks[s.id];if(m)cnt[m]++});
+ var marked=cnt.P+cnt.A+cnt.L,locked=!!r.done;
+ document.getElementById("classes").innerHTML=DB.classes.map(function(k){
+  var kr=DB.att[k.id+"|"+date];
+  return'<button class="cls'+(k.id===c.id?" on":"")+'" data-a="cls" data-id="'+k.id+'"><span>'+esc(k.name)+'</span><small>'+(kr&&kr.done?"Marked":k.students.length+" students")+'</small></button>'}).join("");
+ var dl=new Date(date+"T00:00:00").toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ var h='<div class="top"><h1>Attendance: '+esc(c.name)+'<span>'+dl+'</span></h1><div class="bar"><button class="btn alt" data-a="prev" aria-label="Previous day">&lsaquo;</button><input class="date" type="date" id="dt" value="'+date+'" aria-label="Date"><button class="btn alt" data-a="next" aria-label="Next day">&rsaquo;</button><button class="btn alt" data-a="today">Today</button><button class="btn alt" data-a="scan">Scan class photo</button><button class="btn alt" data-a="live">Live camera</button><button class="btn" data-a="addstu">Add students</button></div></div>';
+ h+='<div class="stats"><div class="stat"><i></i><div><b>'+n+'</b><small>Students</small></div></div><div class="stat"><i style="background:#2e9e5b"></i><div><b>'+cnt.P+'</b><small>Present</small></div></div><div class="stat"><i style="background:#d6453d"></i><div><b>'+cnt.A+'</b><small>Absent</small></div></div></div>';
+ if(!n){h+='<div class="empty">No students in '+esc(c.name)+' yet.<br><br><button class="btn" data-a="addstu">Add students</button></div>'}
+ else{
+  h+='<div class="list"><div class="row head"><div>Roll</div><div>Student name</div><div class="opts">Attendance</div><div></div></div>';
+  sortedStuds(c).forEach(function(s,i){
+   var m=r.marks[s.id],fl=r.face&&r.face[s.id],d=(locked||(fl&&!r.edited))?" disabled":"";
+   function o(v,l){return'<button class="opt '+v+(m===v?" on":"")+'"'+d+' data-a="mark" data-id="'+s.id+'" data-v="'+v+'" aria-pressed="'+(m===v)+'"><i>'+(m===v?"&#10003;":"")+'</i>'+l+'</button>'}
+   h+='<div class="row"><div class="no">'+esc(s.roll!=null&&s.roll!==""?s.roll:String(i+1))+'</div><div class="nm">'+esc(s.name)+' <button class="face'+(s.faces&&s.faces.length?' ok':'')+'" data-a="face" data-id="'+s.id+'">'+(s.faces&&s.faces.length?'Face ✓':'Enrol face')+'</button>'+(fl?'<div class="ftag">Marked by face at '+new Date(fl).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})+(r.edited?'. You can change it.':'. Locked.')+'</div>':'')+'</div><div class="opts">'+o("P","Present")+o("A","Absent")+'</div><div class="racts"><button class="rm" data-a="editstu" data-id="'+s.id+'">Edit</button><button class="rm" data-a="rm" data-id="'+s.id+'">'+(pend===s.id?"Confirm?":"Remove")+'</button></div></div>'});
+  h+='</div>';
+  if(locked){var t=new Date(r.done).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
+   h+='<div class="foot done"><b>Attendance Marked &#10003; at '+t+'</b><button class="btn alt" data-a="edit">Edit attendance</button></div>'}
+  else if(marked===n){h+='<div class="foot"><span>All '+n+' students are marked.</span><button class="btn big" data-a="done">Attendance Marked</button></div>'}
+  else{h+='<div class="foot"><span>'+marked+' of '+n+' marked. Students not marked will be set to Absent.</span><span style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn alt" data-a="allP">Mark everyone present</button><button class="btn big" data-a="done">Attendance Marked</button></span></div>'}
+  h+='<div class="pdfrow"><button class="btn alt" data-a="pdf">Download PDF report</button><small>Today\'s list, every student\'s totals and the day-wise record for '+esc(c.name)+'.</small></div>';
+ }
+ document.getElementById("main").innerHTML=h;
+}
+
+/* ---- face recognition (runs fully in this browser) ---- */
+var TH=0.5,FM=null,fTarget=null,fPend=[],lastScan=[];
+function $(i){return document.getElementById(i)}
+function say(id,t,err){var e=$(id);e.textContent=t;e.className="msg"+(err?" err":"")}
+function b64buf(t){var b=atob(t.trim()),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
+function loadModels(){
+ if(FM)return FM;
+ FM=(async function(){
+  if(!window.faceapi)throw new Error("The face library could not load. Check the internet connection and reload the page.");
+  await faceapi.tf.ready();
+  var U="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model";
+  await Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(U),faceapi.nets.faceLandmark68TinyNet.loadFromUri(U),faceapi.nets.faceRecognitionNet.loadFromUri(U)]);
+ })();
+ FM.catch(function(){FM=null});
+ return FM;
+}
+function readCanvas(file){
+ return new Promise(function(ok,no){
+  var fr=new FileReader();
+  fr.onerror=function(){no(new Error("Could not read that photo."))};
+  fr.onload=function(){var im=new Image();im.onerror=function(){no(new Error("That file is not a usable photo."))};
+   im.onload=function(){var k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c)};
+   im.src=fr.result};
+  fr.readAsDataURL(file)})
+}
+async function detect(cv){
+ await loadModels();
+ return faceapi.detectAllFaces(cv,new faceapi.TinyFaceDetectorOptions({inputSize:608,scoreThreshold:0.4})).withFaceLandmarks(true).withFaceDescriptors();
+}
+var PDF_LOGO={w:240,h:223,b64:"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"};
+function pdfTxt(s){return String(s==null?"":s).replace(/[–—]/g,"-").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^\x20-\x7e\xa0-\xff]/g,"?").replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)")}
+function pdfW(s,sz){return String(s).length*sz*0.53}
+function pdfFit(s,sz,w){s=String(s);if(pdfW(s,sz)<=w)return s;while(s.length>1&&pdfW(s+"...",sz)>w)s=s.slice(0,-1);return s+"..."}
+function pdfWrap(s,sz,w){var out=[],line="";String(s).split(" ").forEach(function(wd){var t=line?line+" "+wd:wd;if(pdfW(t,sz)>w&&line){out.push(line);line=wd}else line=t});if(line)out.push(line);return out.length?out:[""]}
+function makePdf(){
+ var c=C(),r=rec(),W=595,H=842,M=40,pages=[],ops=null,y=0;
+ function rgb(h){return[parseInt(h.substr(1,2),16)/255,parseInt(h.substr(3,2),16)/255,parseInt(h.substr(5,2),16)/255].map(function(v){return v.toFixed(3)}).join(" ")}
+ function page(){ops=[];pages.push(ops);y=M}
+ function T(x,yy,s,sz,b,col){ops.push("BT /"+(b?"F2":"F1")+" "+sz+" Tf "+rgb(col||"#1d2733")+" rg "+x.toFixed(1)+" "+(H-yy).toFixed(1)+" Td ("+pdfTxt(s)+") Tj ET")}
+ function R(x,yy,w,h,col){ops.push(rgb(col)+" rg "+x.toFixed(1)+" "+(H-yy-h).toFixed(1)+" "+w.toFixed(1)+" "+h.toFixed(1)+" re f")}
+ function L(x1,yy,x2,col){ops.push(rgb(col||"#c8d9e6")+" RG 0.6 w "+x1+" "+(H-yy).toFixed(1)+" m "+x2+" "+(H-yy).toFixed(1)+" l S")}
+ function need(h){if(y+h>H-M-20)page()}
+ function title(s){need(40);y+=14;T(M,y+12,s,13,1,"#2f4156");y+=22}
+ function table(cols,rows){
+  var hdr=function(){R(M,y,W-2*M,20,"#c8d9e6");var x=M;cols.forEach(function(k){T(x+6+(k.r?k.w-12-pdfW(k.t,9):0),y+14,k.t,9,1,"#2f4156");x+=k.w});y+=20};
+  need(44);hdr();
+  rows.forEach(function(row){
+   var lines=cols.map(function(k,i){return k.wrap?pdfWrap(row[i].t,9.5,k.w-12):[pdfFit(row[i].t,9.5,k.w-12)]}),h=Math.max.apply(null,lines.map(function(l){return l.length}))*12+8;
+   if(y+h>H-M-20){page();hdr()}
+   var x=M;cols.forEach(function(k,i){lines[i].forEach(function(t,j){T(x+6+(k.r?k.w-12-pdfW(t,9.5):0),y+15+j*12,t,9.5,row[i].b,row[i].c)});x+=k.w});
+   y+=h;L(M,y,W-M)})
+ }
+ var schoolName="Paragon Senior Secondary School",stuS=sortedStuds(c),rl=function(s,i){return s.roll!=null&&s.roll!==""?String(s.roll):String(i+1)};
+ var dl=new Date(date+"T00:00:00").toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ page();
+ R(0,0,W,92,"#2f4156");R(M,10,72,72,"#ffffff");var lh=64,lw=lh*PDF_LOGO.w/PDF_LOGO.h;if(lw>64){lw=64;lh=lw*PDF_LOGO.h/PDF_LOGO.w}ops.push("q "+lw.toFixed(1)+" 0 0 "+lh.toFixed(1)+" "+(M+36-lw/2).toFixed(1)+" "+(H-46-lh/2).toFixed(1)+" cm /Im1 Do Q");
+ T(M+88,38,schoolName,18,1,"#ffffff");T(M+88,56,"S.A.S. Nagar  -  Light and Truth",9.5,0,"#c8d9e6");T(M+88,74,"Attendance report  -  "+c.name,11,1,"#ffffff");y=114;
+ var cnt={P:0,A:0,U:0};stuS.forEach(function(s){var m=r.marks[s.id];if(m==="P")cnt.P++;else if(m==="A")cnt.A++;else cnt.U++});
+ T(M,y,"Class: "+c.name,11,1);T(M+200,y,"Date: "+dl,11,1);y+=18;
+ T(M,y,r.done?"Attendance marked at "+new Date(r.done).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"}):"Attendance not yet marked for this day",10,0,"#5a6878");y+=20;
+ var bx=[["Students",stuS.length,"#2f4156"],["Present",cnt.P,"#2e9e5b"],["Absent",cnt.A,"#d6453d"],["Not marked",cnt.U,"#8a96a3"]],bw=(W-2*M-30)/4;
+ bx.forEach(function(b,i){var x=M+i*(bw+10);R(x,y,bw,44,"#f1f5f8");R(x,y,4,44,b[2]);T(x+14,y+20,String(b[1]),15,1,b[2]);T(x+14,y+35,b[0],9,0,"#5a6878")});y+=56;
+ title("Attendance on "+dl);
+ table([{t:"Roll",w:70},{t:"Student name",w:300},{t:"Status",w:145}],stuS.map(function(s,i){var m=r.marks[s.id];return[{t:rl(s,i),b:1},{t:s.name},{t:m==="P"?"Present":m==="A"?"Absent":"Not marked",b:1,c:m==="P"?"#2e9e5b":m==="A"?"#d6453d":"#8a96a3"}]}));
+ var days=Object.keys(DB.att).filter(function(k){var p=k.split("|");if(+p[0]!==c.id)return false;var a=DB.att[k];return a.done||Object.keys(a.marks||{}).length}).map(function(k){return{d:k.split("|")[1],a:DB.att[k]}}).sort(function(a,b){return a.d<b.d?-1:1});
+ function fd(d){return new Date(d+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}
+ title("Class register - all recorded days ("+days.length+(days.length===1?" day":" days")+(days.length?", "+fd(days[0].d)+" to "+fd(days[days.length-1].d):"")+")");
+ table([{t:"Roll",w:60},{t:"Student name",w:225},{t:"Present",w:70,r:1},{t:"Absent",w:70,r:1},{t:"Attendance %",w:90,r:1}],stuS.map(function(s,i){var P=0,A=0;days.forEach(function(d){var m=d.a.marks[s.id];if(m==="P")P++;else if(m==="A")A++});var pc=P+A?Math.round(P*100/(P+A))+"%":"-";return[{t:rl(s,i),b:1},{t:s.name},{t:String(P),c:"#2e9e5b"},{t:String(A),c:"#d6453d"},{t:pc,b:1,c:P+A&&P*100/(P+A)<75?"#d6453d":"#1d2733"}]}));
+ title("Day-wise record");
+ if(!days.length){need(20);T(M,y+14,"No attendance recorded yet.",10,0,"#5a6878");y+=20}
+ else table([{t:"Date",w:95},{t:"Present",w:60,r:1},{t:"Absent",w:60,r:1},{t:"Absent students (roll - name)",w:300,wrap:1}],days.map(function(d){var P=0,A=0,ab=[];stuS.forEach(function(s,i){var m=d.a.marks[s.id];if(m==="P")P++;else if(m==="A"){A++;ab.push(rl(s,i)+" - "+s.name)}});return[{t:fd(d.d)+(d.a.done?"":" *"),b:1},{t:String(P),c:"#2e9e5b"},{t:String(A),c:"#d6453d"},{t:ab.length?ab.join(", "):"None"}]}));
+ if(days.some(function(d){return!d.a.done})){need(18);T(M,y+14,"* Attendance for this day was not finalised with the Attendance Marked button.",8.5,0,"#5a6878");y+=18}
+ var gen=new Date().toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});
+ pages.forEach(function(o,i){ops=o;L(M,H-30,W-M);T(M,H-18,"Generated "+gen+"  -  "+schoolName,8,0,"#8a96a3");var pg="Page "+(i+1)+" of "+pages.length;T(W-M-pdfW(pg,8),H-18,pg,8,0,"#8a96a3")});
+ var objs=["<< /Type /Catalog /Pages 2 0 R >>",null,"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>","<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"],kids=[],lg=atob(PDF_LOGO.b64);
+ objs.push("<< /Type /XObject /Subtype /Image /Width "+PDF_LOGO.w+" /Height "+PDF_LOGO.h+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+lg.length+" >>\nstream\n"+lg+"\nendstream");
+ pages.forEach(function(o){var s=o.join("\n");objs.push("<< /Length "+s.length+" >>\nstream\n"+s+"\nendstream");var cn=objs.length;objs.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << /Im1 5 0 R >> >> /Contents "+cn+" 0 R >>");kids.push(objs.length+" 0 R")});
+ objs[1]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+kids.length+" >>";
+ var out="%PDF-1.4\n",off=[];objs.forEach(function(o,i){off.push(out.length);out+=(i+1)+" 0 obj\n"+o+"\nendobj\n"});
+ var xr=out.length;out+="xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n"+off.map(function(o){return("0000000000"+o).slice(-10)+" 00000 n \n"}).join("")+"trailer\n<< /Size "+(objs.length+1)+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF";
+ var bytes=new Uint8Array(out.length);for(var i=0;i<out.length;i++)bytes[i]=out.charCodeAt(i)&255;
+ var blob=new Blob([bytes],{type:"application/pdf"}),u=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=u;a.download="Attendance "+c.name.replace(/[^\w\- ]+/g,"")+" "+date+".pdf";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
+}
+function rollKey(v){var n=parseFloat(v);return isNaN(n)?Infinity:n}
+function sortedStuds(c){return c.students.slice().sort(function(a,b){var x=rollKey(a.roll),y=rollKey(b.roll);if(x!==y)return x-y;return String(a.roll||"").localeCompare(String(b.roll||""))||a.id-b.id})}
+function nextRoll(c){var mx=0;c.students.forEach(function(s){var n=parseInt(s.roll,10);if(!isNaN(n)&&n>mx)mx=n});return String(mx+1)}
+var editId=null;
+function openStu(eid){var c=C(),s=eid!=null?stuById(eid):null;editId=s?s.id:null;
+ $("stuTitle").textContent=s?"Edit student":"Add student";$("stuNext").style.display=s?"none":"";
+ $("sroll").value=s?(s.roll!=null?s.roll:""):nextRoll(c);$("sname").value=s?s.name:"";$("stuMsg").textContent="";if(s)$("stuDone").textContent="Attendance history and enrolled face stay as they are.";
+ document.getElementById("dStu").showModal();$("sname").focus()}
+function addStu(keepOpen){
+ var c=C(),roll=$("sroll").value.trim(),nm=$("sname").value.trim();
+ if(!roll){$("stuMsg").textContent="Enter the roll number.";$("sroll").focus();return}
+ if(!nm){$("stuMsg").textContent="Enter the student name.";$("sname").focus();return}
+ var dup=c.students.filter(function(s){return s.id!==editId&&String(s.roll).toLowerCase()===roll.toLowerCase()})[0];
+ if(dup){$("stuMsg").textContent="Roll number "+roll+" is already given to "+dup.name+".";$("sroll").focus();return}
+ if(editId!=null){var es=stuById(editId);if(es){es.name=nm;es.roll=roll}editId=null;save();render();document.getElementById("dStu").close();return}
+ c.students.push({id:DB.nid++,name:nm,roll:roll});save();render();
+ $("stuDone").textContent="Added: Roll "+roll+" – "+nm;
+ if(keepOpen){$("sroll").value=nextRoll(c);$("sname").value="";$("stuMsg").textContent="";$("sname").focus()}
+ else document.getElementById("dStu").close()}
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.target.id==="sname"||e.target.id==="sroll")){e.preventDefault();if(e.target.id==="sroll")$("sname").focus();else addStu(editId==null)}});
+function bkInfo(){var t=null;try{t=localStorage.getItem("att-v2-lastbackup")}catch(e){}var el=$("bkInfo");if(!el)return;
+ var days=t?Math.floor((Date.now()-(+t))/864e5):null;
+ el.textContent=t?"Last backup: "+new Date(+t).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+(days>=7?" ("+days+" days ago)":""):"Last backup: never";
+ el.className=(!t||days>=7)?"warn":""}
+function backup(){
+ var data=JSON.stringify({app:"paragon-attendance",version:1,saved:new Date().toISOString(),data:DB});
+ var u=URL.createObjectURL(new Blob([data],{type:"application/json"})),a=document.createElement("a");
+ a.href=u;a.download="Attendance backup "+todayStr()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
+ try{localStorage.setItem("att-v2-lastbackup",String(Date.now()))}catch(e){}bkInfo()}
+var pendRestore=null;
+function onRestoreFile(){
+ var f=$("bkFile").files[0];if(!f)return;var fr=new FileReader();
+ fr.onload=function(){var o=null;try{o=JSON.parse(fr.result)}catch(e){}
+  var d=o&&o.data;pendRestore=null;
+  if(!o||o.app!=="paragon-attendance"||!d||!Array.isArray(d.classes)||!d.classes.length||!d.att||typeof d.att!=="object"){$("rsInfo").textContent="This file is not an attendance backup. Choose a file named like 'Attendance backup 2026-12-14.json'.";document.querySelector('[data-a="dorestore"]').disabled=true}
+  else{pendRestore=d;var ns=0;d.classes.forEach(function(c){ns+=(c.students||[]).length});
+   $("rsInfo").textContent="Backup from "+new Date(o.saved).toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})+": "+d.classes.length+" classes, "+ns+" students, "+Object.keys(d.att).length+" class-days of attendance.";
+   document.querySelector('[data-a="dorestore"]').disabled=false}
+  $("dRestore").showModal()};
+ fr.readAsText(f)}
+function doRestore(){if(!pendRestore)return;
+ pendRestore.classes.forEach(function(c){c.students=c.students||[]});
+ var mx=0;pendRestore.classes.forEach(function(c){mx=Math.max(mx,c.id);c.students.forEach(function(s){mx=Math.max(mx,s.id)})});pendRestore.nid=Math.max(pendRestore.nid||0,mx+1);
+ DB=pendRestore;pendRestore=null;compactFaces();cur=DB.classes[0].id;pend=null;
+ if(save()){try{localStorage.setItem("att-v2-lastbackup",String(Date.now()))}catch(e){}}
+ $("dRestore").close();bkInfo();render()}
+function stuById(id){return C().students.filter(function(s){return s.id===id})[0]}
+function openFace(id){
+ var s=stuById(id);fTarget=id;fPend=[];
+ $("fTitle").textContent="Enrol face: "+s.name;$("fConsent").checked=!!s.consent;$("fPhoto").value="";
+ $("fRm").style.display=s.faces&&s.faces.length?"":"none";
+ say("fMsg",s.faces&&s.faces.length?s.faces.length+" face photo(s) saved. You can add more.":"");
+ $("dFace").showModal();
+}
+async function onFacePhoto(){
+ var f=$("fPhoto").files[0];if(!f)return;fPend=[];
+ if(!$("fConsent").checked){say("fMsg","Tick the parental consent box first.",1);$("fPhoto").value="";return}
+ say("fMsg","Loading face models (a few seconds the first time)…");
+ try{
+  var cv=await readCanvas(f),d=await detect(cv);
+  if(d.length!==1){say("fMsg",d.length?d.length+" faces found. Use a photo with only this student.":"No face found. Use a clear, front-facing photo in good light.",1);return}
+  fPend=[Array.from(d[0].descriptor)];say("fMsg","One face found. Press Save face.");
+ }catch(e){say("fMsg",e.message,1)}
+}
+var fStream=null;
+async function startFCam(){
+ if(!$("fConsent").checked){say("fMsg","Tick the parental consent box first.",1);return}
+ try{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("The camera is not available in this page. Choose a photo file instead.");
+  fStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:960}},audio:false});
+  var v=$("fVid");v.srcObject=fStream;await v.play();$("fCamBox").style.display="block";
+  say("fMsg","Ask the student to face the camera, then press Click photo.");loadModels().catch(function(){});
+ }catch(e){stopFCam();say("fMsg",e&&e.name==="NotAllowedError"?"The camera is blocked. Allow camera access for this page, or choose a photo file.":(e&&e.message)||"Could not start the camera.",1)}
+}
+function stopFCam(){
+ if(fStream){fStream.getTracks().forEach(function(t){t.stop()});fStream=null}
+ var v=$("fVid");if(v)v.srcObject=null;var b=$("fCamBox");if(b)b.style.display="none";
+}
+async function snapFace(){
+ var v=$("fVid");if(!fStream||!v.videoWidth)return;
+ var c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);
+ say("fMsg","Checking the photo (a few seconds the first time)…");
+ try{
+  var d=await detect(c);
+  if(d.length!==1){say("fMsg",d.length?d.length+" faces found. Only the student should be in front of the camera.":"No face found. Face the camera in good light and click again.",1);return}
+  fPend=[Array.from(d[0].descriptor)];saveFace();stopFCam();
+ }catch(e){say("fMsg",e.message,1)}
+}
+$("dFace").addEventListener("close",stopFCam);
+function saveFace(){
+ var s=stuById(fTarget);if(!s)return;
+ if(!fPend.length){say("fMsg","Choose a photo with one clear face first.",1);return}
+ s.faces=(s.faces||[]).concat(fPend.map(function(f){return f.map(function(v){return Math.round(v*1e4)/1e4})})).slice(-5);s.consent=true;fPend=[];save();render();
+ $("fPhoto").value="";$("fRm").style.display="";say("fMsg","Saved. "+s.faces.length+" photo(s) stored. Add another or close.");
+}
+function rmFace(){
+ var s=stuById(fTarget);if(!s)return;delete s.faces;delete s.consent;save();render();$("dFace").close();
+}
+function openScan(){
+ $("sPhoto").value="";$("sCv").style.display="none";$("sApply").disabled=true;lastScan=[];
+ var c=C(),n=c.students.filter(function(s){return s.faces&&s.faces.length}).length;
+ say("sMsg",n?n+" of "+c.students.length+" students have a face enrolled.":"No student in this class has a face enrolled yet. Use Enrol face next to a name.",!n);
+ $("dScan").showModal();
+}
+async function onScanPhoto(){
+ var fl=Array.prototype.slice.call($("sPhoto").files);if(!fl.length)return;
+ var studs=C().students.filter(function(s){return s.faces&&s.faces.length});
+ if(!studs.length){say("sMsg","Enrol at least one face first.",1);return}
+ say("sMsg","Loading face models (a few seconds the first time)…");$("sApply").disabled=true;
+ try{
+  var seen={},unknown=0,total=0,shown=false;
+  for(var q=0;q<fl.length;q++){
+   var cv=await readCanvas(fl[q]),ds=await detect(cv),m=matchFaces(ds,studs),ctx=cv.getContext("2d");
+   ds.forEach(function(d,i){
+    var b=d.detection.box,id=m.byFace[i],nm=id!=null?stuById(id).name:null;total++;
+    if(nm){if(!(id in seen)||m.byStud[id]<seen[id])seen[id]=m.byStud[id]}else unknown++;
+    ctx.lineWidth=Math.max(3,cv.width/250);ctx.strokeStyle=nm?"#2e9e5b":"#e08a2e";ctx.strokeRect(b.x,b.y,b.width,b.height);
+    ctx.font="bold "+Math.max(14,Math.round(cv.width/40))+"px sans-serif";ctx.fillStyle=ctx.strokeStyle;ctx.fillText(nm||"Not recognised",b.x,Math.max(16,b.y-6))});
+   if(!shown){var o=$("sCv");o.width=cv.width;o.height=cv.height;o.getContext("2d").drawImage(cv,0,0);o.style.display="block";shown=true}
+  }
+  lastScan=Object.keys(seen).map(Number);
+  say("sMsg",total?"Found "+total+" face(s). Recognised "+lastScan.length+" student(s); "+unknown+" not recognised.":"No faces found. Try a clearer photo taken closer to the class.",!total);
+  $("sApply").disabled=!lastScan.length||!!rec().done;
+  if(rec().done&&lastScan.length)say("sMsg","Attendance is already marked for this day. Close, press Edit attendance, then scan again.",1);
+ }catch(e){say("sMsg",e.message,1)}
+}
+function matchFaces(ds,studs,th){
+ th=th||TH;var pairs=[];
+ ds.forEach(function(d,i){studs.forEach(function(s){var m=1e9;s.faces.forEach(function(f){var x=faceapi.euclideanDistance(f,d.descriptor);if(x<m)m=x});if(m<=th)pairs.push([m,i,s.id])})});
+ pairs.sort(function(a,b){return a[0]-b[0]});
+ var byFace={},byStud={};
+ pairs.forEach(function(p){if(!(p[1] in byFace)&&!(p[2] in byStud)){byFace[p[1]]=p[2];byStud[p[2]]=p[0]}});
+ return{byFace:byFace,byStud:byStud};
+}
+var live={stream:null,timer:null,hits:{},names:[]};
+function enrolledStuds(){return C().students.filter(function(s){return s.faces&&s.faces.length})}
+async function openLive(){
+ var studs=enrolledStuds();live.names=[];live.hits={};$("lList").textContent="";
+ $("dLive").showModal();
+ if(!studs.length){say("lMsg","No student in this class has a face enrolled yet. Use Enrol face next to a name.",1);return}
+ if(rec().done){say("lMsg","Attendance is already marked for this day. Close this, press Edit attendance, then open the camera again.",1);return}
+ say("lMsg","Starting the camera…");
+ try{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("The camera is not available in this page. Use Scan class photo instead.");
+  live.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:960}},audio:false});
+  var v=$("lVid");v.srcObject=live.stream;await v.play();
+  say("lMsg","Loading face models (a few seconds the first time)…");await loadModels();
+  say("lMsg","Camera is on. Ask students to look at it one at a time.");liveLoop();
+ }catch(e){
+  stopLive();
+  say("lMsg",e&&e.name==="NotAllowedError"?"The camera is blocked. Allow camera access for this page in the browser, or use Scan class photo.":(e&&e.message)||"Could not start the camera.",1);
+ }
+}
+function stopLive(){
+ clearTimeout(live.timer);
+ if(live.stream){live.stream.getTracks().forEach(function(t){t.stop()});live.stream=null}
+ var v=$("lVid");if(v)v.srcObject=null;
+}
+async function liveLoop(){
+ if(!live.stream)return;
+ try{
+  var v=$("lVid");
+  if(v.videoWidth&&!v.paused){
+   var ds=await faceapi.detectAllFaces(v,new faceapi.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:0.5})).withFaceLandmarks(true).withFaceDescriptors();
+   if(!live.stream)return;
+   var m=matchFaces(ds,enrolledStuds(),0.45),o=$("lCv");
+   o.width=v.videoWidth;o.height=v.videoHeight;var x=o.getContext("2d");x.lineWidth=4;x.font="bold 22px sans-serif";
+   ds.forEach(function(d,i){var b=d.detection.box,id=m.byFace[i],nm=id!=null?stuById(id).name:null;x.strokeStyle=x.fillStyle=nm?"#2e9e5b":"#e08a2e";x.strokeRect(b.x,b.y,b.width,b.height);x.fillText(nm||"Not recognised",b.x,Math.max(22,b.y-8))});
+   Object.keys(live.hits).forEach(function(k){if(!(k in m.byStud))live.hits[k]=0});
+   Object.keys(m.byStud).forEach(function(k){
+    live.hits[k]=(live.hits[k]||0)+1;
+    var id=+k,r=rec();
+    if(live.hits[k]>=2&&!r.done&&!r.marks[id]){var w2=wr();w2.marks[id]="P";(w2.face=w2.face||{})[id]=Date.now();save();render();live.names.push(stuById(id).name);$("lList").textContent="Marked Present: "+live.names.join(", ")}
+   });
+  }
+ }catch(e){say("lMsg",e.message,1)}
+ if(live.stream)live.timer=setTimeout(liveLoop,300);
+}
+$("dLive").addEventListener("close",stopLive);
+function applyScan(){
+ var w=wr();w.face=w.face||{};lastScan.forEach(function(id){if(!w.marks[id]){w.marks[id]="P";w.face[id]=Date.now()}});save();$("dScan").close();render();
+}
+document.addEventListener("change",function(ev){if(ev.target.id==="fPhoto")onFacePhoto();else if(ev.target.id==="sPhoto")onScanPhoto()});
+document.addEventListener("click",function(ev){
+ var b=ev.target.closest("[data-a]");if(!b)return;var a=b.dataset.a,id=+b.dataset.id;
+ if(a!=="rm")pend=null;
+ if(a==="face")openFace(id);else if(a==="scan")openScan();else if(a==="savef")saveFace();else if(a==="rmf")rmFace();else if(a==="applyscan")applyScan();else if(a==="fcam")startFCam();else if(a==="fsnap")snapFace();else if(a==="live")openLive();
+ else if(a==="cls"){cur=id;render()}
+ else if(a==="mark"){var rr=rec();if(rr.done||(rr.face&&rr.face[id]&&!rr.edited))return;var wm=wr();if(wm.marks[id]!==b.dataset.v&&wm.face)delete wm.face[id];wm.marks[id]=b.dataset.v;save();render()}
+ else if(a==="allP"){var w=wr();C().students.forEach(function(s){if(!w.marks[s.id])w.marks[s.id]="P"});save();render()}
+ else if(a==="done"){stopLive();var w=wr();C().students.forEach(function(s){if(!w.marks[s.id])w.marks[s.id]="A"});w.done=Date.now();w.edited=false;save();render()}
+ else if(a==="pdf"){try{makePdf()}catch(err){window.console&&console.error(err)}}
+ else if(a==="edit"){var we=wr();we.done=null;we.edited=true;save();render()}
+ else if(a==="prev")shift(-1);else if(a==="next")shift(1);
+ else if(a==="today"){date=todayStr();render()}
+ else if(a==="rm"){if(pend===id){var c=C();c.students=c.students.filter(function(s){return s.id!==id});pend=null;save()}else pend=id;render()}
+ else if(a==="addstu"){$("stuDone").textContent="";openStu()}
+ else if(a==="editstu"){openStu(id)}
+ else if(a==="backup")backup();else if(a==="restore"){$("bkFile").value="";$("bkFile").click()}else if(a==="dorestore")doRestore();
+ else if(a==="addcls"){document.getElementById("cname").value="";document.getElementById("dCls").showModal()}
+ else if(a==="close"){b.closest("dialog").close()}
+ else if(a==="savestu"){
+addStu(false)}
+ else if(a==="savenext"){addStu(true)}
+ else if(a==="savecls"){
+  var nm=document.getElementById("cname").value.trim();if(!nm){document.getElementById("cname").focus();return}
+  var k={id:DB.nid++,name:nm,students:[]};DB.classes.push(k);cur=k.id;save();document.getElementById("dCls").close();render()}
+});
+document.addEventListener("change",function(ev){if(ev.target.id==="dt"&&ev.target.value){date=ev.target.value;render()}else if(ev.target.id==="bkFile")onRestoreFile()});
+try{$("sideLogo").src="data:image/jpeg;base64,"+PDF_LOGO.b64}catch(e){}
+render();bkInfo();
+</script>
+</body>
+</html>
