@@ -62,14 +62,14 @@ export default function Login({ onLogin, notice }: { onLogin: (s: Session) => vo
       <img src={PHOTO} alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full scale-110 object-cover blur-md" />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-navy/85 via-navy/70 to-[#1e2c3b]/90" />
 
-      <div className="relative grid w-full max-w-5xl overflow-hidden rounded-[2rem] bg-white shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)] ring-1 ring-white/15 md:grid-cols-[1.1fr_1fr]">
+      <div className="relative grid w-full max-w-5xl overflow-hidden rounded-[2rem] bg-white shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)] ring-1 ring-white/15 md:grid-cols-[1.3fr_1fr]">
         {/* brand panel: the school building, sharp, with name and logo over a dark fade */}
-        <section className="relative flex min-h-[300px] flex-col items-center justify-end gap-4 overflow-hidden px-8 pb-8 pt-36 text-center text-white md:min-h-[580px] md:items-start md:px-10 md:pb-10 md:text-left">
-          <img src={PHOTO} alt="Paragon Senior Secondary School - 71 building" className="absolute inset-0 size-full object-cover object-[48%_30%] motion-safe:animate-[bgzoom_30s_ease-in-out_infinite_alternate]" />
+        <section className="relative flex min-h-[300px] flex-col items-center justify-end gap-4 overflow-hidden px-8 pb-8 pt-36 text-center text-white md:min-h-[540px] md:items-start md:px-10 md:pb-10 md:text-left">
+          <img src={PHOTO} alt="Paragon Senior Secondary School - 71 building" className="absolute inset-0 size-full object-cover object-[50%_35%] motion-safe:animate-[bgzoom_30s_ease-in-out_infinite_alternate]" />
           <div className="absolute inset-0 bg-gradient-to-b from-navy/5 via-navy/45 to-navy/95" />
           <div className="relative flex flex-col items-center gap-4 md:flex-row md:items-center">
             <div className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-full bg-white shadow-xl ring-4 ring-white/25 md:size-[88px]">
-              <img src={SCHOOL.logo} alt="Paragon Sr. Sec. School logo" className="size-[70%] object-contain" />
+              <img src={SCHOOL.logo} alt="Paragon Sr. Sec. School logo" className="size-[92%] object-contain" />
             </div>
             <div>
               <h1 className="text-2xl font-bold leading-tight drop-shadow md:text-[1.75rem]">{SCHOOL.name}</h1>
