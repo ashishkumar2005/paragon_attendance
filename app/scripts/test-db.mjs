@@ -21,8 +21,8 @@ async function rpc(fn, args = {}) {
 async function err(fn, args) { try { await rpc(fn, args); return null; } catch (e) { return e.message; } }
 
 const classes = await rpc("list_classes");
-ok(classes.length === 2 && classes[0].name === "8th Gems", "Two classes seeded, run twice without duplicates");
-const gems = classes[0].id, pearls = classes[1].id;
+ok(classes.length === 10 && classes[0].name === "6th Gems" && classes[9].name === "10th Pearls", "Classes 6th-10th Gems/Pearls seeded in order, run twice without duplicates");
+const gems = classes.find((c) => c.name === "8th Gems").id, pearls = classes.find((c) => c.name === "8th Pearls").id;
 
 ok(/Wrong password/.test((await rpc("login_class", { p_class_id: gems, p_password: "8PEARLS" })).error), "Wrong class password rejected");
 const t = await rpc("login_class", { p_class_id: gems, p_password: " 8gems " });
@@ -56,14 +56,15 @@ await rpc("save_day", { p_token: a.token, p_class_id: gems, p_day: "2026-01-05",
 const rep = await rpc("get_report", { p_token: t.token, p_class_id: gems, p_from: "2026-01-01", p_to: c.today });
 ok(rep.length === 2 && rep[0].day === "2026-01-05", "Admin can save an older day; report lists both days");
 const ov = await rpc("admin_overview", { p_token: a.token });
-ok(ov[0].students === 3 && ov[0].with_face === 1 && ov[0].present === 2 && ov[1].saved_at === null, "Admin overview counts");
+const og = ov.find((c) => c.id === gems), op = ov.find((c) => c.id === pearls);
+ok(og.students === 3 && og.with_face === 1 && og.present === 2 && op.saved_at === null, "Admin overview counts");
 
 const rb = await rpc("admin_save_class", { p_token: a.token, p_id: null, p_name: "8th Rubies", p_password: "8rubies" });
 ok((await rpc("login_class", { p_class_id: rb.id, p_password: "8RUBIES" })).class_name === "8th Rubies", "Admin adds class with password");
 await rpc("admin_save_class", { p_token: a.token, p_id: gems, p_name: "8th Gems", p_password: "NEWPASS" });
 ok(/SESSION_EXPIRED/.test(await err("get_class", { p_token: t.token, p_class_id: gems })), "Changing a class password logs its teacher out");
 await rpc("admin_delete_class", { p_token: a.token, p_id: rb.id });
-ok((await rpc("list_classes")).length === 2, "Admin deletes class");
+ok((await rpc("list_classes")).length === 10, "Admin deletes class");
 
 for (let i = 0; i < 10; i++) await rpc("login_class", { p_class_id: pearls, p_password: "nope" });
 ok(/Too many/.test(await err("login_class", { p_class_id: pearls, p_password: "8PEARLS" })), "Locked after 10 wrong passwords");

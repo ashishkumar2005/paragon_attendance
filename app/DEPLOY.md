@@ -30,12 +30,12 @@ Total: 30–40 minutes, done once.
 
    These two values are safe to put in the website. The **service_role / secret** key must never be used or shared.
 
-The database now has two classes and these passwords:
+The database now has 10 classes, 6th to 10th, each with Gems and Pearls. Each class's starting password is its name in capitals:
 
 | Login | Password |
 |---|---|
-| 8th Gems | `8GEMS` |
-| 8th Pearls | `8PEARLS` |
+| 6th Gems … 10th Gems | `6GEMS` … `10GEMS` |
+| 6th Pearls … 10th Pearls | `6PEARLS` … `10PEARLS` |
 | School admin (office) | `Paragon@71` — **change it after the first login** (School overview → Change admin password) |
 
 Class passwords are not case sensitive. The admin can add classes and change any class password.

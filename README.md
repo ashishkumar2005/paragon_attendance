@@ -30,4 +30,4 @@ npm install
 npm run dev
 ```
 
-Without Supabase settings the app runs in demo mode in the browser. Logins: `8th Gems` / `8GEMS`, `8th Pearls` / `8PEARLS`, `School admin` / `Paragon@71`.
+Without Supabase settings the app runs in demo mode in the browser. Logins: classes 6th–10th Gems/Pearls with the class name in capitals as password (e.g. `8th Gems` / `8GEMS`), and `School admin` / `Paragon@71`.

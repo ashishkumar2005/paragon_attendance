@@ -473,11 +473,16 @@ insert into app.settings(key, value)
   values ('admin_password_hash', extensions.crypt('Paragon@71', extensions.gen_salt('bf')))
   on conflict (key) do nothing;
 
--- Class passwords are the class name in capitals, e.g. 8th Gems -> 8GEMS
-insert into app.classes(name, password_hash, sort) values
-  ('8th Gems',   extensions.crypt('8GEMS',   extensions.gen_salt('bf')), 1),
-  ('8th Pearls', extensions.crypt('8PEARLS', extensions.gen_salt('bf')), 2)
-  on conflict (name) do nothing;
+-- Classes 6th to 10th, sections Gems and Pearls.
+-- Starting password = class name in capitals, e.g. 8th Gems -> 8GEMS, 10th Pearls -> 10PEARLS.
+-- Existing classes keep their password; only the order in the login list is set.
+with c(name, pw, sort) as (
+  select g || 'th ' || s, g || upper(s), g * 10 + case s when 'Gems' then 1 else 2 end
+  from generate_series(6, 10) g, unnest(array['Gems', 'Pearls']) s
+)
+insert into app.classes(name, password_hash, sort)
+  select name, extensions.crypt(pw, extensions.gen_salt('bf')), sort from c
+  on conflict (name) do update set sort = excluded.sort;
 
 -- Tell the Supabase API to pick up the new functions.
 notify pgrst, 'reload schema';
