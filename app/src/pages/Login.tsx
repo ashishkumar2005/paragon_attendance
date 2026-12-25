@@ -106,7 +106,7 @@ export default function Login({ onLogin, notice }: { onLogin: (s: Session) => vo
               <Svg className="size-5 shrink-0 text-teal">{Icon.lock}</Svg>
               <input ref={pwRef} type={show ? "text" : "password"} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password"
                 placeholder={who && who !== ADMIN ? "Class password" : "Password"}
-                className="w-full bg-transparent py-3.5 text-[15px] text-navy outline-none placeholder:text-slate-400" />
+                className="pw-input w-full bg-transparent py-3.5 text-[15px] text-navy outline-none focus-visible:outline-none placeholder:text-slate-400" />
               <button type="button" onClick={() => setShow(!show)} className="shrink-0 rounded-lg px-2 py-1 text-sm font-semibold text-teal hover:bg-sky-100">{show ? "Hide" : "Show"}</button>
             </div>
           </label>

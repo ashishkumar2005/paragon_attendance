@@ -18,7 +18,9 @@
 
 html, body, #root { min-height: 100%; }
 body { background: var(--color-beige); color: var(--color-navy); -webkit-tap-highlight-color: transparent; }
-:focus-visible { outline: 2px solid var(--color-teal); outline-offset: 2px; }
+@layer base { :focus-visible { outline: 2px solid var(--color-teal); outline-offset: 2px; } }
 
+/* Edge/IE draw their own eye button in password boxes; the login has its own Show button */
+.pw-input::-ms-reveal, .pw-input::-ms-clear { display: none; }
 @keyframes pop { from { opacity: 0; scale: 0.97; } to { opacity: 1; scale: 1; } }
 @keyframes bgzoom { from { transform: scale(1); } to { transform: scale(1.04); } }

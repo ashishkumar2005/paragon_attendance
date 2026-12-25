@@ -4,7 +4,7 @@ import type { ClassItem } from "../lib/api";
 
 export const ADMIN = "admin";
 
-type Group = { label: string; items: { id: string; name: string; section: string }[] };
+type Group = { label: string; num?: string; items: { id: string; name: string; section: string }[] };
 
 /** "8th Gems" -> group "Class 8", section "Gems". Names that do not start with a number go under "Other classes". */
 function groupClasses(classes: ClassItem[]): Group[] {
@@ -12,13 +12,19 @@ function groupClasses(classes: ClassItem[]): Group[] {
   for (const c of classes) {
     const m = c.name.match(/^(\d+)\s*(?:st|nd|rd|th)?\b\s*(.*)$/i);
     const key = m ? m[1] : "other";
-    if (!map.has(key)) map.set(key, { label: m ? `Class ${m[1]}` : "Other classes", items: [] });
+    if (!map.has(key)) map.set(key, { label: m ? `Class ${m[1]}` : "Other classes", num: m?.[1], items: [] });
     map.get(key)!.items.push({ id: String(c.id), name: c.name, section: m && m[2] ? m[2] : c.name });
   }
   return [...map.values()];
 }
 
-const tone = (section: string) => (/gem/i.test(section) ? "bg-teal" : /pearl/i.test(section) ? "bg-sky-300" : "bg-navy");
+/** a small gem (diamond) for Gems, a pearl (shiny circle) for Pearls */
+function SectionIcon({ section, sel }: { section: string; sel: boolean }) {
+  const c = sel ? "text-white" : "text-teal";
+  if (/pearl/i.test(section))
+    return <svg viewBox="0 0 20 20" className={`size-4 shrink-0 ${c}`} aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="currentColor" opacity=".25" /><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.6" /><circle cx="7.8" cy="7.6" r="1.6" fill="currentColor" /></svg>;
+  return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" className={`size-4 shrink-0 ${c}`} aria-hidden="true"><path d="M6 3.5h8l3 4-7 9-7-9Z" fill="currentColor" fillOpacity=".25" /><path d="M3 7.5h14M8 3.5 7 7.5l3 9 3-9-1-4" /></svg>;
+}
 
 export default function ClassPicker({ classes, value, onChange }: { classes: ClassItem[] | null; value: string; onChange: (v: string) => void }) {
   const [open, setOpen] = useState(false);
@@ -89,33 +95,40 @@ export default function ClassPicker({ classes, value, onChange }: { classes: Cla
       {open && rect && createPortal(
         <div ref={panel} role="listbox" aria-label="Classes" onKeyDown={onKey}
           style={{ left: rect.left, top: rect.top, width: rect.width, maxHeight: rect.max, transform: rect.up ? "translateY(-100%)" : undefined }}
-          className="fixed z-50 overflow-y-auto rounded-2xl border border-sky-200 bg-white p-2 shadow-[0_24px_60px_-12px_rgba(20,35,50,0.45)] motion-safe:animate-[pop_.14s_ease-out]">
-          {groups.map((g) => (
-            <div key={g.label} className="flex items-center gap-3 rounded-xl px-2 py-1.5">
-              <span className="w-[4.5rem] shrink-0 text-xs font-semibold uppercase tracking-wide text-slate-400">{g.label}</span>
-              <div className="grid flex-1 grid-cols-2 gap-2">
-                {g.items.map((it) => {
-                  const sel = it.id === value;
-                  return (
-                    <button key={it.id} type="button" role="option" aria-selected={sel} aria-label={it.name} onClick={() => pick(it.id)}
-                      className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold outline-none transition focus-visible:ring-4 focus-visible:ring-sky-200 ${sel ? "border-navy bg-navy text-white shadow-md" : "border-sky-200 bg-sky-50 text-navy hover:border-teal hover:bg-white"}`}>
-                      <span className={`size-2 rounded-full ${sel ? "bg-white" : tone(it.section)}`} />
-                      <span className="truncate">{it.section}</span>
-                    </button>
-                  );
-                })}
+          className="fixed z-50 flex flex-col overflow-hidden rounded-3xl bg-white shadow-[0_28px_70px_-14px_rgba(20,35,50,0.55)] ring-1 ring-navy/10 motion-safe:animate-[pop_.16s_ease-out]">
+          <div className="flex items-center justify-between bg-gradient-to-r from-navy to-teal px-5 py-3 text-white">
+            <span className="text-sm font-semibold">Select your class</span>
+            <span className="text-xs text-sky-100">{classes?.length ?? 0} classes</span>
+          </div>
+          <div className="flex-1 overflow-y-auto px-3 py-2">
+            {groups.map((g) => (
+              <div key={g.label} className="flex items-center gap-3 border-b border-sky-100 py-2 last:border-0">
+                <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-sky-50 text-navy ring-1 ring-sky-200" aria-hidden="true">
+                  <span className="text-lg font-bold leading-none">{g.num ?? "•"}<sup className="ml-px text-[10px] font-semibold">{g.num ? "th" : ""}</sup></span>
+                </div>
+                <div className="grid flex-1 grid-cols-2 gap-2">
+                  {g.items.map((it) => {
+                    const sel = it.id === value;
+                    return (
+                      <button key={it.id} type="button" role="option" aria-selected={sel} aria-label={it.name} onClick={() => pick(it.id)}
+                        className={`group flex items-center justify-center gap-2 rounded-2xl px-3 py-2.5 text-sm font-semibold outline-none transition focus-visible:ring-4 focus-visible:ring-sky-200 ${sel ? "bg-navy text-white shadow-lg shadow-navy/30" : "bg-white text-navy ring-1 ring-sky-200 hover:-translate-y-px hover:bg-sky-50 hover:shadow-md hover:ring-teal"}`}>
+                        <SectionIcon section={it.section} sel={sel} />
+                        <span className="truncate">{it.section}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          ))}
-          <div className="mx-2 my-2 border-t border-sky-100" />
+            ))}
+          </div>
           <button type="button" role="option" aria-selected={value === ADMIN} aria-label="School admin (office)" onClick={() => pick(ADMIN)}
-            className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold outline-none transition focus-visible:ring-4 focus-visible:ring-sky-200 ${value === ADMIN ? "bg-navy text-white" : "text-navy hover:bg-sky-50"}`}>
-            <span className={`grid size-8 place-items-center rounded-lg ${value === ADMIN ? "bg-white/15" : "bg-sky-100 text-teal"}`}>
+            className={`flex w-full items-center gap-3 border-t border-sky-100 px-5 py-3 text-left text-sm font-semibold outline-none transition focus-visible:bg-sky-100 ${value === ADMIN ? "bg-navy text-white" : "bg-sky-50/70 text-navy hover:bg-sky-100"}`}>
+            <span className={`grid size-8 place-items-center rounded-xl ${value === ADMIN ? "bg-white/15" : "bg-white text-teal ring-1 ring-sky-200"}`}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-[18px]" aria-hidden="true">
                 <path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.8 7 9 4.1-1.2 7-4.8 7-9V6Z" /><path d="m9 12 2.2 2.2L15.5 10" />
               </svg>
             </span>
-            <span className="flex-1">School admin (office)</span>
+            <span className="flex-1">School admin <span className={value === ADMIN ? "text-sky-200" : "font-normal text-slate-500"}>· office</span></span>
             {value === ADMIN && <span aria-hidden="true">✓</span>}
           </button>
         </div>,
