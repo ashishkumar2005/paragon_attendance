@@ -1,13 +1,12 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { api, MODE, type ClassItem, type Session } from "../lib/api";
 import { SCHOOL, errMsg } from "../lib/util";
 import { Alert, Button } from "../components/ui";
+import ClassPicker, { ADMIN } from "../components/ClassPicker";
 
-const ADMIN = "admin";
 const PHOTO = import.meta.env.BASE_URL + "school.jpg";
 
 const Icon = {
-  users: <path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19M10 10.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM20 19v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 3.65a3.5 3.5 0 0 1 0 6.7" />,
   lock: <><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></>,
   camera: <><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5Z" /><circle cx="12" cy="12.5" r="3.5" /></>,
   doc: <><path d="M14 3.5H7.5A2.5 2.5 0 0 0 5 6v12a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18V8.5Z" /><path d="M14 3.5v5h5M8.5 13h7M8.5 16.5h5" /></>,
@@ -32,6 +31,7 @@ export default function Login({ onLogin, notice }: { onLogin: (s: Session) => vo
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const pwRef = useRef<HTMLInputElement>(null);
 
   const load = () => {
     setErr(""); setClasses(null);
@@ -95,25 +95,16 @@ export default function Login({ onLogin, notice }: { onLogin: (s: Session) => vo
 
           {notice && <Alert kind="info">{notice}</Alert>}
 
-          <label className="block">
+          <div>
             <span className="mb-1.5 block text-sm font-semibold text-navy">Class</span>
-            <div className={fieldBox}>
-              <Svg className="size-5 shrink-0 text-teal">{Icon.users}</Svg>
-              <select value={who} onChange={(e) => { setWho(e.target.value); setErr(""); }} disabled={!classes} autoFocus
-                className="w-full cursor-pointer appearance-none bg-transparent py-3.5 text-[15px] font-medium text-navy outline-none disabled:cursor-wait">
-                <option value="">{classes ? "Choose your class" : "Loading classes…"}</option>
-                {classes?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                {classes && <option value={ADMIN}>School admin (office)</option>}
-              </select>
-              <svg viewBox="0 0 20 20" fill="currentColor" className="size-5 shrink-0 text-teal" aria-hidden="true"><path d="M5.5 7.5 10 12l4.5-4.5" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            </div>
-          </label>
+            <ClassPicker classes={classes} value={who} onChange={(v) => { setWho(v); setErr(""); setTimeout(() => pwRef.current?.focus(), 0); }} />
+          </div>
 
           <label className="block">
             <span className="mb-1.5 block text-sm font-semibold text-navy">Password</span>
             <div className={fieldBox}>
               <Svg className="size-5 shrink-0 text-teal">{Icon.lock}</Svg>
-              <input type={show ? "text" : "password"} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password"
+              <input ref={pwRef} type={show ? "text" : "password"} value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password"
                 placeholder={who && who !== ADMIN ? "Class password" : "Password"}
                 className="w-full bg-transparent py-3.5 text-[15px] text-navy outline-none placeholder:text-slate-400" />
               <button type="button" onClick={() => setShow(!show)} className="shrink-0 rounded-lg px-2 py-1 text-sm font-semibold text-teal hover:bg-sky-100">{show ? "Hide" : "Show"}</button>
