@@ -108,6 +108,7 @@ dialog.wide{width:min(92vw,460px)}
  <h3 style="margin:0">Add class</h3>
  <label for="cname">Class name</label>
  <input id="cname" placeholder="8th Rubies">
+ <p id="clsMsg" style="color:#d6453d;font-size:14px;margin:8px 0 0;min-height:18px"></p>
  <div class="acts"><button class="btn alt" data-a="close">Cancel</button><button class="btn" data-a="savecls">Add class</button></div>
 </dialog>
 <dialog id="dFace" class="wide">
@@ -245,7 +246,7 @@ function makePdf(){
  bx.forEach(function(b,i){var x=M+i*(bw+10);R(x,y,bw,44,"#f1f5f8");R(x,y,4,44,b[2]);T(x+14,y+20,String(b[1]),15,1,b[2]);T(x+14,y+35,b[0],9,0,"#5a6878")});y+=56;
  title("Attendance on "+dl);
  table([{t:"Roll",w:70},{t:"Student name",w:300},{t:"Status",w:145}],stuS.map(function(s,i){var m=r.marks[s.id];return[{t:rl(s,i),b:1},{t:s.name},{t:m==="P"?"Present":m==="A"?"Absent":"Not marked",b:1,c:m==="P"?"#2e9e5b":m==="A"?"#d6453d":"#8a96a3"}]}));
- var days=Object.keys(DB.att).filter(function(k){var p=k.split("|");if(+p[0]!==c.id)return false;var a=DB.att[k];return a.done||Object.keys(a.marks||{}).length}).map(function(k){return{d:k.split("|")[1],a:DB.att[k]}}).sort(function(a,b){return a.d<b.d?-1:1});
+ var days=Object.keys(DB.att).filter(function(k){var p=k.split("|");if(+p[0]!==c.id)return false;var a=DB.att[k];return a.done||stuS.some(function(s){return a.marks&&a.marks[s.id]})}).map(function(k){return{d:k.split("|")[1],a:DB.att[k]}}).sort(function(a,b){return a.d<b.d?-1:1});
  function fd(d){return new Date(d+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}
  title("Class register - all recorded days ("+days.length+(days.length===1?" day":" days")+(days.length?", "+fd(days[0].d)+" to "+fd(days[days.length-1].d):"")+")");
  table([{t:"Roll",w:60},{t:"Student name",w:225},{t:"Present",w:70,r:1},{t:"Absent",w:70,r:1},{t:"Attendance %",w:90,r:1}],stuS.map(function(s,i){var P=0,A=0;days.forEach(function(d){var m=d.a.marks[s.id];if(m==="P")P++;else if(m==="A")A++});var pc=P+A?Math.round(P*100/(P+A))+"%":"-";return[{t:rl(s,i),b:1},{t:s.name},{t:String(P),c:"#2e9e5b"},{t:String(A),c:"#d6453d"},{t:pc,b:1,c:P+A&&P*100/(P+A)<75?"#d6453d":"#1d2733"}]}));
@@ -284,7 +285,7 @@ function addStu(keepOpen){
  $("stuDone").textContent="Added: Roll "+roll+" – "+nm;
  if(keepOpen){$("sroll").value=nextRoll(c);$("sname").value="";$("stuMsg").textContent="";$("sname").focus()}
  else document.getElementById("dStu").close()}
-document.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.target.id==="sname"||e.target.id==="sroll")){e.preventDefault();if(e.target.id==="sroll")$("sname").focus();else addStu(editId==null)}});
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="cname"){e.preventDefault();addCls();return}if(e.key==="Enter"&&(e.target.id==="sname"||e.target.id==="sroll")){e.preventDefault();if(e.target.id==="sroll")$("sname").focus();else addStu(editId==null)}});
 function bkInfo(){var t=null;try{t=localStorage.getItem("att-v2-lastbackup")}catch(e){}var el=$("bkInfo");if(!el)return;
  var days=t?Math.floor((Date.now()-(+t))/864e5):null;
  el.textContent=t?"Last backup: "+new Date(+t).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+(days>=7?" ("+days+" days ago)":""):"Last backup: never";
@@ -299,43 +300,49 @@ function onRestoreFile(){
  var f=$("bkFile").files[0];if(!f)return;var fr=new FileReader();
  fr.onload=function(){var o=null;try{o=JSON.parse(fr.result)}catch(e){}
   var d=o&&o.data;pendRestore=null;
-  if(!o||o.app!=="paragon-attendance"||!d||!Array.isArray(d.classes)||!d.classes.length||!d.att||typeof d.att!=="object"){$("rsInfo").textContent="This file is not an attendance backup. Choose a file named like 'Attendance backup 2026-12-14.json'.";document.querySelector('[data-a="dorestore"]').disabled=true}
+  var okCls=d&&Array.isArray(d.classes)&&d.classes.every(function(c){return c&&typeof c.id==="number"&&typeof c.name==="string"&&(c.students==null||(Array.isArray(c.students)&&c.students.every(function(s){return s&&typeof s.id==="number"&&s.name!=null})))});
+  if(!o||o.app!=="paragon-attendance"||!d||!okCls||!d.classes.length||!d.att||typeof d.att!=="object"){$("rsInfo").textContent="This file is not an attendance backup. Choose a file named like 'Attendance backup 2026-12-14.json'.";document.querySelector('[data-a="dorestore"]').disabled=true}
   else{pendRestore=d;var ns=0;d.classes.forEach(function(c){ns+=(c.students||[]).length});
-   $("rsInfo").textContent="Backup from "+new Date(o.saved).toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})+": "+d.classes.length+" classes, "+ns+" students, "+Object.keys(d.att).length+" class-days of attendance.";
+   $("rsInfo").textContent=(o.saved&&!isNaN(new Date(o.saved))?"Backup from "+new Date(o.saved).toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"}):"Backup")+": "+d.classes.length+" classes, "+ns+" students, "+Object.keys(d.att).length+" class-days of attendance.";
    document.querySelector('[data-a="dorestore"]').disabled=false}
   $("dRestore").showModal()};
  fr.readAsText(f)}
 function doRestore(){if(!pendRestore)return;
  pendRestore.classes.forEach(function(c){c.students=c.students||[]});
+ Object.keys(pendRestore.att).forEach(function(k){var a=pendRestore.att[k];if(!a||typeof a!=="object")delete pendRestore.att[k];else if(!a.marks||typeof a.marks!=="object")a.marks={}});
  var mx=0;pendRestore.classes.forEach(function(c){mx=Math.max(mx,c.id);c.students.forEach(function(s){mx=Math.max(mx,s.id)})});pendRestore.nid=Math.max(pendRestore.nid||0,mx+1);
  DB=pendRestore;pendRestore=null;compactFaces();cur=DB.classes[0].id;pend=null;
  if(save()){try{localStorage.setItem("att-v2-lastbackup",String(Date.now()))}catch(e){}}
  $("dRestore").close();bkInfo();render()}
 function stuById(id){return C().students.filter(function(s){return s.id===id})[0]}
+var fTok=0;
 function openFace(id){
- var s=stuById(id);fTarget=id;fPend=[];
+ var s=stuById(id);fTarget=id;fPend=[];fTok++;
  $("fTitle").textContent="Enrol face: "+s.name;$("fConsent").checked=!!s.consent;$("fPhoto").value="";
  $("fRm").style.display=s.faces&&s.faces.length?"":"none";
  say("fMsg",s.faces&&s.faces.length?s.faces.length+" face photo(s) saved. You can add more.":"");
  $("dFace").showModal();
 }
 async function onFacePhoto(){
- var f=$("fPhoto").files[0];if(!f)return;fPend=[];
+ var f=$("fPhoto").files[0];if(!f)return;fPend=[];var tok=fTok;
  if(!$("fConsent").checked){say("fMsg","Tick the parental consent box first.",1);$("fPhoto").value="";return}
  say("fMsg","Loading face models (a few seconds the first time)…");
  try{
   var cv=await readCanvas(f),d=await detect(cv);
+  if(tok!==fTok)return;
   if(d.length!==1){say("fMsg",d.length?d.length+" faces found. Use a photo with only this student.":"No face found. Use a clear, front-facing photo in good light.",1);return}
   fPend=[Array.from(d[0].descriptor)];say("fMsg","One face found. Press Save face.");
- }catch(e){say("fMsg",e.message,1)}
+ }catch(e){if(tok===fTok)say("fMsg",e.message,1)}
 }
 var fStream=null;
 async function startFCam(){
  if(!$("fConsent").checked){say("fMsg","Tick the parental consent box first.",1);return}
  try{
+  if(fStream)return;var tok=fTok;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("The camera is not available in this page. Choose a photo file instead.");
-  fStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:960}},audio:false});
-  var v=$("fVid");v.srcObject=fStream;await v.play();$("fCamBox").style.display="block";
+  var st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:960}},audio:false});
+  if(tok!==fTok||fStream||!$("dFace").open){st.getTracks().forEach(function(t){t.stop()});return}
+  fStream=st;var v=$("fVid");v.srcObject=fStream;await v.play();$("fCamBox").style.display="block";
   say("fMsg","Ask the student to face the camera, then press Click photo.");loadModels().catch(function(){});
  }catch(e){stopFCam();say("fMsg",e&&e.name==="NotAllowedError"?"The camera is blocked. Allow camera access for this page, or choose a photo file.":(e&&e.message)||"Could not start the camera.",1)}
 }
@@ -346,25 +353,27 @@ function stopFCam(){
 async function snapFace(){
  var v=$("fVid");if(!fStream||!v.videoWidth)return;
  var c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);
- say("fMsg","Checking the photo (a few seconds the first time)…");
+ say("fMsg","Checking the photo (a few seconds the first time)…");var tok=fTok;
  try{
-  var d=await detect(c);
+  var d=await detect(c);if(tok!==fTok)return;
   if(d.length!==1){say("fMsg",d.length?d.length+" faces found. Only the student should be in front of the camera.":"No face found. Face the camera in good light and click again.",1);return}
   fPend=[Array.from(d[0].descriptor)];saveFace();stopFCam();
- }catch(e){say("fMsg",e.message,1)}
+ }catch(e){if(tok===fTok)say("fMsg",e.message,1)}
 }
-$("dFace").addEventListener("close",stopFCam);
+$("dFace").addEventListener("close",function(){fTok++;fPend=[];stopFCam()});
 function saveFace(){
  var s=stuById(fTarget);if(!s)return;
+ if(!$("fConsent").checked){say("fMsg","Tick the parental consent box first.",1);return}
  if(!fPend.length){say("fMsg","Choose a photo with one clear face first.",1);return}
  s.faces=(s.faces||[]).concat(fPend.map(function(f){return f.map(function(v){return Math.round(v*1e4)/1e4})})).slice(-5);s.consent=true;fPend=[];save();render();
  $("fPhoto").value="";$("fRm").style.display="";say("fMsg","Saved. "+s.faces.length+" photo(s) stored. Add another or close.");
 }
 function rmFace(){
- var s=stuById(fTarget);if(!s)return;delete s.faces;delete s.consent;save();render();$("dFace").close();
+ var s=stuById(fTarget);if(!s)return;if(!confirm("Remove the saved face data for "+s.name+"? This cannot be undone."))return;delete s.faces;delete s.consent;save();render();$("dFace").close();
 }
+var sTok=0;
 function openScan(){
- $("sPhoto").value="";$("sCv").style.display="none";$("sApply").disabled=true;lastScan=[];
+ sTok++;$("sPhoto").value="";$("sCv").style.display="none";$("sApply").disabled=true;lastScan=[];
  var c=C(),n=c.students.filter(function(s){return s.faces&&s.faces.length}).length;
  say("sMsg",n?n+" of "+c.students.length+" students have a face enrolled.":"No student in this class has a face enrolled yet. Use Enrol face next to a name.",!n);
  $("dScan").showModal();
@@ -373,11 +382,11 @@ async function onScanPhoto(){
  var fl=Array.prototype.slice.call($("sPhoto").files);if(!fl.length)return;
  var studs=C().students.filter(function(s){return s.faces&&s.faces.length});
  if(!studs.length){say("sMsg","Enrol at least one face first.",1);return}
- say("sMsg","Loading face models (a few seconds the first time)…");$("sApply").disabled=true;
+ say("sMsg","Loading face models (a few seconds the first time)…");$("sApply").disabled=true;lastScan=[];var tok=++sTok;
  try{
   var seen={},unknown=0,total=0,shown=false;
   for(var q=0;q<fl.length;q++){
-   var cv=await readCanvas(fl[q]),ds=await detect(cv),m=matchFaces(ds,studs),ctx=cv.getContext("2d");
+   var cv=await readCanvas(fl[q]),ds=await detect(cv);if(tok!==sTok)return;var m=matchFaces(ds,studs),ctx=cv.getContext("2d");
    ds.forEach(function(d,i){
     var b=d.detection.box,id=m.byFace[i],nm=id!=null?stuById(id).name:null;total++;
     if(nm){if(!(id in seen)||m.byStud[id]<seen[id])seen[id]=m.byStud[id]}else unknown++;
@@ -389,7 +398,7 @@ async function onScanPhoto(){
   say("sMsg",total?"Found "+total+" face(s). Recognised "+lastScan.length+" student(s); "+unknown+" not recognised.":"No faces found. Try a clearer photo taken closer to the class.",!total);
   $("sApply").disabled=!lastScan.length||!!rec().done;
   if(rec().done&&lastScan.length)say("sMsg","Attendance is already marked for this day. Close, press Edit attendance, then scan again.",1);
- }catch(e){say("sMsg",e.message,1)}
+ }catch(e){if(tok===sTok)say("sMsg",e.message,1)}
 }
 function matchFaces(ds,studs,th){
  th=th||TH;var pairs=[];
@@ -399,37 +408,40 @@ function matchFaces(ds,studs,th){
  pairs.forEach(function(p){if(!(p[1] in byFace)&&!(p[2] in byStud)){byFace[p[1]]=p[2];byStud[p[2]]=p[0]}});
  return{byFace:byFace,byStud:byStud};
 }
-var live={stream:null,timer:null,hits:{},names:[]};
+var live={stream:null,timer:null,hits:{},names:[],sid:0};
 function enrolledStuds(){return C().students.filter(function(s){return s.faces&&s.faces.length})}
 async function openLive(){
  var studs=enrolledStuds();live.names=[];live.hits={};$("lList").textContent="";
  $("dLive").showModal();
  if(!studs.length){say("lMsg","No student in this class has a face enrolled yet. Use Enrol face next to a name.",1);return}
  if(rec().done){say("lMsg","Attendance is already marked for this day. Close this, press Edit attendance, then open the camera again.",1);return}
- say("lMsg","Starting the camera…");
+ say("lMsg","Starting the camera…");var sid=live.sid;
  try{
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("The camera is not available in this page. Use Scan class photo instead.");
-  live.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:960}},audio:false});
-  var v=$("lVid");v.srcObject=live.stream;await v.play();
+  var st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:960}},audio:false});
+  if(sid!==live.sid||!$("dLive").open){st.getTracks().forEach(function(t){t.stop()});return}
+  live.stream=st;var v=$("lVid");v.srcObject=st;await v.play();
   say("lMsg","Loading face models (a few seconds the first time)…");await loadModels();
-  say("lMsg","Camera is on. Ask students to look at it one at a time.");liveLoop();
+  if(sid!==live.sid)return;
+  say("lMsg","Camera is on. Ask students to look at it one at a time.");liveLoop(sid);
  }catch(e){
+  if(sid!==live.sid)return;
   stopLive();
   say("lMsg",e&&e.name==="NotAllowedError"?"The camera is blocked. Allow camera access for this page in the browser, or use Scan class photo.":(e&&e.message)||"Could not start the camera.",1);
  }
 }
 function stopLive(){
- clearTimeout(live.timer);
+ live.sid++;clearTimeout(live.timer);
  if(live.stream){live.stream.getTracks().forEach(function(t){t.stop()});live.stream=null}
  var v=$("lVid");if(v)v.srcObject=null;
 }
-async function liveLoop(){
- if(!live.stream)return;
+async function liveLoop(sid){
+ if(!live.stream||sid!==live.sid)return;
  try{
   var v=$("lVid");
   if(v.videoWidth&&!v.paused){
    var ds=await faceapi.detectAllFaces(v,new faceapi.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:0.5})).withFaceLandmarks(true).withFaceDescriptors();
-   if(!live.stream)return;
+   if(!live.stream||sid!==live.sid)return;
    var m=matchFaces(ds,enrolledStuds(),0.45),o=$("lCv");
    o.width=v.videoWidth;o.height=v.videoHeight;var x=o.getContext("2d");x.lineWidth=4;x.font="bold 22px sans-serif";
    ds.forEach(function(d,i){var b=d.detection.box,id=m.byFace[i],nm=id!=null?stuById(id).name:null;x.strokeStyle=x.fillStyle=nm?"#2e9e5b":"#e08a2e";x.strokeRect(b.x,b.y,b.width,b.height);x.fillText(nm||"Not recognised",b.x,Math.max(22,b.y-8))});
@@ -440,23 +452,25 @@ async function liveLoop(){
     if(live.hits[k]>=2&&!r.done&&!r.marks[id]){var w2=wr();w2.marks[id]="P";(w2.face=w2.face||{})[id]=Date.now();save();render();live.names.push(stuById(id).name);$("lList").textContent="Marked Present: "+live.names.join(", ")}
    });
   }
- }catch(e){say("lMsg",e.message,1)}
- if(live.stream)live.timer=setTimeout(liveLoop,300);
+ }catch(e){if(sid===live.sid)say("lMsg",e.message,1)}
+ if(live.stream&&sid===live.sid)live.timer=setTimeout(function(){liveLoop(sid)},300);
 }
 $("dLive").addEventListener("close",stopLive);
+$("dScan").addEventListener("close",function(){sTok++});
 function applyScan(){
+ if(rec().done||!lastScan.length)return;
  var w=wr();w.face=w.face||{};lastScan.forEach(function(id){if(!w.marks[id]){w.marks[id]="P";w.face[id]=Date.now()}});save();$("dScan").close();render();
 }
 document.addEventListener("change",function(ev){if(ev.target.id==="fPhoto")onFacePhoto();else if(ev.target.id==="sPhoto")onScanPhoto()});
 document.addEventListener("click",function(ev){
  var b=ev.target.closest("[data-a]");if(!b)return;var a=b.dataset.a,id=+b.dataset.id;
- if(a!=="rm")pend=null;
+ if(a!=="rm"&&pend!==null){pend=null;render()}
  if(a==="face")openFace(id);else if(a==="scan")openScan();else if(a==="savef")saveFace();else if(a==="rmf")rmFace();else if(a==="applyscan")applyScan();else if(a==="fcam")startFCam();else if(a==="fsnap")snapFace();else if(a==="live")openLive();
  else if(a==="cls"){cur=id;render()}
  else if(a==="mark"){var rr=rec();if(rr.done||(rr.face&&rr.face[id]&&!rr.edited))return;var wm=wr();if(wm.marks[id]!==b.dataset.v&&wm.face)delete wm.face[id];wm.marks[id]=b.dataset.v;save();render()}
  else if(a==="allP"){var w=wr();C().students.forEach(function(s){if(!w.marks[s.id])w.marks[s.id]="P"});save();render()}
  else if(a==="done"){stopLive();var w=wr();C().students.forEach(function(s){if(!w.marks[s.id])w.marks[s.id]="A"});w.done=Date.now();w.edited=false;save();render()}
- else if(a==="pdf"){try{makePdf()}catch(err){window.console&&console.error(err)}}
+ else if(a==="pdf"){try{makePdf()}catch(err){window.console&&console.error(err);alert("Could not create the PDF report. "+((err&&err.message)||""))}}
  else if(a==="edit"){var we=wr();we.done=null;we.edited=true;save();render()}
  else if(a==="prev")shift(-1);else if(a==="next")shift(1);
  else if(a==="today"){date=todayStr();render()}
@@ -464,15 +478,17 @@ document.addEventListener("click",function(ev){
  else if(a==="addstu"){$("stuDone").textContent="";openStu()}
  else if(a==="editstu"){openStu(id)}
  else if(a==="backup")backup();else if(a==="restore"){$("bkFile").value="";$("bkFile").click()}else if(a==="dorestore")doRestore();
- else if(a==="addcls"){document.getElementById("cname").value="";document.getElementById("dCls").showModal()}
+ else if(a==="addcls"){document.getElementById("cname").value="";$("clsMsg").textContent="";document.getElementById("dCls").showModal();$("cname").focus()}
  else if(a==="close"){b.closest("dialog").close()}
  else if(a==="savestu"){
 addStu(false)}
  else if(a==="savenext"){addStu(true)}
- else if(a==="savecls"){
-  var nm=document.getElementById("cname").value.trim();if(!nm){document.getElementById("cname").focus();return}
-  var k={id:DB.nid++,name:nm,students:[]};DB.classes.push(k);cur=k.id;save();document.getElementById("dCls").close();render()}
+ else if(a==="savecls")addCls();
 });
+function addCls(){
+ var nm=$("cname").value.trim();if(!nm){$("clsMsg").textContent="Enter the class name.";$("cname").focus();return}
+ if(DB.classes.some(function(c){return String(c.name).trim().toLowerCase()===nm.toLowerCase()})){$("clsMsg").textContent="A class named "+nm+" already exists.";$("cname").focus();return}
+ var k={id:DB.nid++,name:nm,students:[]};DB.classes.push(k);cur=k.id;pend=null;save();$("dCls").close();render()}
 document.addEventListener("change",function(ev){if(ev.target.id==="dt"&&ev.target.value){date=ev.target.value;render()}else if(ev.target.id==="bkFile")onRestoreFile()});
 try{$("sideLogo").src="data:image/jpeg;base64,"+PDF_LOGO.b64}catch(e){}
 render();bkInfo();
