@@ -19,3 +19,5 @@
 html, body, #root { min-height: 100%; }
 body { background: var(--color-beige); color: var(--color-navy); -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--color-teal); outline-offset: 2px; }
+
+@keyframes bgzoom { from { transform: scale(1.05); } to { transform: scale(1.12); } }

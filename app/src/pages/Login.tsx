@@ -4,6 +4,7 @@ import { SCHOOL, errMsg } from "../lib/util";
 import { Alert, Button } from "../components/ui";
 
 const ADMIN = "admin";
+const PHOTO = import.meta.env.BASE_URL + "school.jpg";
 
 const Icon = {
   users: <path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19M10 10.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM20 19v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 3.65a3.5 3.5 0 0 1 0 6.7" />,
@@ -57,34 +58,35 @@ export default function Login({ onLogin, notice }: { onLogin: (s: Session) => vo
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-navy p-4 md:p-8">
-      {/* soft background glows */}
-      <div className="pointer-events-none absolute -left-40 -top-40 size-[520px] rounded-full bg-teal/40 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-48 -right-40 size-[560px] rounded-full bg-brand/20 blur-3xl" />
-      <div className="pointer-events-none absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "radial-gradient(#fff 1px, transparent 1px)", backgroundSize: "22px 22px" }} />
+      {/* page background: the school photo, blurred and tinted */}
+      <img src={PHOTO} alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full scale-110 object-cover blur-md" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-navy/85 via-navy/70 to-[#1e2c3b]/90" />
 
-      <div className="relative grid w-full max-w-5xl overflow-hidden rounded-[2rem] bg-white shadow-[0_30px_80px_-20px_rgba(0,0,0,0.55)] md:grid-cols-[1.05fr_1fr]">
-        {/* brand panel */}
-        <section className="relative flex flex-col items-center justify-center gap-6 overflow-hidden bg-gradient-to-br from-[#3b5470] via-navy to-[#1e2c3b] px-8 py-10 text-center text-white md:items-start md:px-12 md:py-14 md:text-left">
-          <div className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full border-[36px] border-white/5" />
-          <div className="pointer-events-none absolute -bottom-16 -left-16 size-56 rounded-full border-[28px] border-white/5" />
-          <div className="relative grid size-32 place-items-center overflow-hidden rounded-full bg-white shadow-xl ring-8 ring-white/10 md:size-36">
-            <img src={SCHOOL.logo} alt="Paragon Sr. Sec. School logo" className="size-[68%] object-contain" />
+      <div className="relative grid w-full max-w-5xl overflow-hidden rounded-[2rem] bg-white shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)] ring-1 ring-white/15 md:grid-cols-[1.1fr_1fr]">
+        {/* brand panel: the school building, sharp, with name and logo over a dark fade */}
+        <section className="relative flex min-h-[300px] flex-col items-center justify-end gap-4 overflow-hidden px-8 pb-8 pt-36 text-center text-white md:min-h-[580px] md:items-start md:px-10 md:pb-10 md:text-left">
+          <img src={PHOTO} alt="Paragon Senior Secondary School - 71 building" className="absolute inset-0 size-full object-cover object-[48%_30%] motion-safe:animate-[bgzoom_30s_ease-in-out_infinite_alternate]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-navy/5 via-navy/45 to-navy/95" />
+          <div className="relative flex flex-col items-center gap-4 md:flex-row md:items-center">
+            <div className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-full bg-white shadow-xl ring-4 ring-white/25 md:size-[88px]">
+              <img src={SCHOOL.logo} alt="Paragon Sr. Sec. School logo" className="size-[70%] object-contain" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold leading-tight drop-shadow md:text-[1.75rem]">{SCHOOL.name}</h1>
+              <p className="mt-1.5 text-xs font-medium uppercase tracking-[0.18em] text-sky-200 md:text-[13px] md:tracking-[0.22em]">S.A.S. Nagar · Light and Truth</p>
+            </div>
           </div>
-          <div className="relative">
-            <h1 className="text-2xl font-bold leading-tight md:text-[2rem]">{SCHOOL.name}</h1>
-            <p className="mt-2 text-xs font-medium uppercase tracking-[0.18em] text-sky-200 sm:text-sm md:tracking-[0.25em]">S.A.S. Nagar · Light and Truth</p>
-          </div>
-          <ul className="relative hidden space-y-3 text-[15px] text-sky-100 md:block">
+          <ul className="relative mt-2 hidden w-full gap-2 text-sm text-sky-50 md:grid">
             {[[Icon.camera, "Attendance by face, in seconds"], [Icon.doc, "Daily and monthly PDF reports"], [Icon.shield, "Private: photos never leave the device"]].map(([ic, t], i) => (
-              <li key={i} className="flex items-center gap-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/10 text-white"><Svg className="size-[18px]">{ic}</Svg></span>{t}
+              <li key={i} className="flex items-center gap-3 rounded-xl bg-white/10 px-3 py-2 backdrop-blur-sm">
+                <Svg className="size-[18px] shrink-0">{ic}</Svg>{t}
               </li>
             ))}
           </ul>
         </section>
 
         {/* form panel */}
-        <form onSubmit={submit} className="flex flex-col justify-center gap-5 px-6 py-8 sm:px-10 md:px-12 md:py-14">
+        <form onSubmit={submit} className="flex flex-col justify-center gap-5 bg-white px-6 py-8 sm:px-10 md:px-12 md:py-14">
           <div>
             <p className="text-sm font-medium text-teal">{greeting()} 👋</p>
             <h2 className="mt-1 text-[1.7rem] font-bold leading-tight text-navy">Attendance login</h2>
