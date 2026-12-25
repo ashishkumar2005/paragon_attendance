@@ -1,6 +1,6 @@
 export const SCHOOL = {
-  name: "Paragon Senior Secondary School",
-  short: "Paragon Sr. Sec. School",
+  name: "Paragon Senior Secondary School - 71",
+  short: "Paragon Sr. Sec. School - 71",
   tagline: "S.A.S. Nagar  -  Light and Truth",
   logo: import.meta.env.BASE_URL + "logo.jpg",
 };
