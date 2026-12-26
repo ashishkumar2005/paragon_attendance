@@ -96,15 +96,15 @@ export default function ClassPicker({ classes, value, onChange }: { classes: Cla
         <div ref={panel} role="listbox" aria-label="Classes" onKeyDown={onKey}
           style={{ left: rect.left, top: rect.top, width: rect.width, maxHeight: rect.max, transform: rect.up ? "translateY(-100%)" : undefined }}
           className="thin-scroll fixed z-50 overflow-y-auto rounded-2xl bg-white p-1.5 shadow-[0_24px_60px_-12px_rgba(20,35,50,0.5)] ring-1 ring-navy/10 motion-safe:animate-[pop_.14s_ease-out]">
-          {groups.map((g, gi) => (
-            <div key={g.label} className={gi ? "mt-1 border-t border-sky-100 pt-1" : ""}>
+          {groups.map((g) => (
+            <div key={g.label}>
               {g.items.map((it) => (
                 <Option key={it.id} name={it.name} sel={it.id === value} onPick={() => pick(it.id)}
                   icon={<SectionIcon section={it.section} sel={it.id === value} />} />
               ))}
             </div>
           ))}
-          <div className="mt-1 border-t border-sky-100 pt-1">
+          <div>
             <Option name="School admin (office)" sel={value === ADMIN} onPick={() => pick(ADMIN)}
               icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={`size-4 shrink-0 ${value === ADMIN ? "text-white" : "text-teal"}`} aria-hidden="true"><path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.8 7 9 4.1-1.2 7-4.8 7-9V6Z" /><path d="m9 12 2.2 2.2L15.5 10" /></svg>} />
           </div>
