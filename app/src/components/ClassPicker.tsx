@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { ClassItem } from "../lib/api";
 
@@ -95,45 +95,33 @@ export default function ClassPicker({ classes, value, onChange }: { classes: Cla
       {open && rect && createPortal(
         <div ref={panel} role="listbox" aria-label="Classes" onKeyDown={onKey}
           style={{ left: rect.left, top: rect.top, width: rect.width, maxHeight: rect.max, transform: rect.up ? "translateY(-100%)" : undefined }}
-          className="fixed z-50 flex flex-col overflow-hidden rounded-3xl bg-white shadow-[0_28px_70px_-14px_rgba(20,35,50,0.55)] ring-1 ring-navy/10 motion-safe:animate-[pop_.16s_ease-out]">
-          <div className="flex items-center justify-between bg-gradient-to-r from-navy to-teal px-5 py-3 text-white">
-            <span className="text-sm font-semibold">Select your class</span>
-            <span className="text-xs text-sky-100">{classes?.length ?? 0} classes</span>
+          className="thin-scroll fixed z-50 overflow-y-auto rounded-2xl bg-white p-1.5 shadow-[0_24px_60px_-12px_rgba(20,35,50,0.5)] ring-1 ring-navy/10 motion-safe:animate-[pop_.14s_ease-out]">
+          {groups.map((g, gi) => (
+            <div key={g.label} className={gi ? "mt-1 border-t border-sky-100 pt-1" : ""}>
+              {g.items.map((it) => (
+                <Option key={it.id} name={it.name} sel={it.id === value} onPick={() => pick(it.id)}
+                  icon={<SectionIcon section={it.section} sel={it.id === value} />} />
+              ))}
+            </div>
+          ))}
+          <div className="mt-1 border-t border-sky-100 pt-1">
+            <Option name="School admin (office)" sel={value === ADMIN} onPick={() => pick(ADMIN)}
+              icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={`size-4 shrink-0 ${value === ADMIN ? "text-white" : "text-teal"}`} aria-hidden="true"><path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.8 7 9 4.1-1.2 7-4.8 7-9V6Z" /><path d="m9 12 2.2 2.2L15.5 10" /></svg>} />
           </div>
-          <div className="flex-1 overflow-y-auto px-3 py-2">
-            {groups.map((g) => (
-              <div key={g.label} className="flex items-center gap-3 border-b border-sky-100 py-2 last:border-0">
-                <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-sky-50 text-navy ring-1 ring-sky-200" aria-hidden="true">
-                  <span className="text-lg font-bold leading-none">{g.num ?? "•"}<sup className="ml-px text-[10px] font-semibold">{g.num ? "th" : ""}</sup></span>
-                </div>
-                <div className="grid flex-1 grid-cols-2 gap-2">
-                  {g.items.map((it) => {
-                    const sel = it.id === value;
-                    return (
-                      <button key={it.id} type="button" role="option" aria-selected={sel} aria-label={it.name} onClick={() => pick(it.id)}
-                        className={`group flex items-center justify-center gap-2 rounded-2xl px-3 py-2.5 text-sm font-semibold outline-none transition focus-visible:ring-4 focus-visible:ring-sky-200 ${sel ? "bg-navy text-white shadow-lg shadow-navy/30" : "bg-white text-navy ring-1 ring-sky-200 hover:-translate-y-px hover:bg-sky-50 hover:shadow-md hover:ring-teal"}`}>
-                        <SectionIcon section={it.section} sel={sel} />
-                        <span className="truncate">{it.section}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
-          <button type="button" role="option" aria-selected={value === ADMIN} aria-label="School admin (office)" onClick={() => pick(ADMIN)}
-            className={`flex w-full items-center gap-3 border-t border-sky-100 px-5 py-3 text-left text-sm font-semibold outline-none transition focus-visible:bg-sky-100 ${value === ADMIN ? "bg-navy text-white" : "bg-sky-50/70 text-navy hover:bg-sky-100"}`}>
-            <span className={`grid size-8 place-items-center rounded-xl ${value === ADMIN ? "bg-white/15" : "bg-white text-teal ring-1 ring-sky-200"}`}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-[18px]" aria-hidden="true">
-                <path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.8 7 9 4.1-1.2 7-4.8 7-9V6Z" /><path d="m9 12 2.2 2.2L15.5 10" />
-              </svg>
-            </span>
-            <span className="flex-1">School admin <span className={value === ADMIN ? "text-sky-200" : "font-normal text-slate-500"}>· office</span></span>
-            {value === ADMIN && <span aria-hidden="true">✓</span>}
-          </button>
         </div>,
         document.body,
       )}
     </>
+  );
+}
+
+function Option({ name, sel, icon, onPick }: { name: string; sel: boolean; icon: ReactNode; onPick: () => void }) {
+  return (
+    <button type="button" role="option" aria-selected={sel} aria-label={name} onClick={onPick}
+      className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-[15px] outline-none transition ${sel ? "bg-navy font-semibold text-white" : "font-medium text-navy hover:bg-sky-50 focus-visible:bg-sky-100"}`}>
+      {icon}
+      <span className="flex-1 truncate">{name}</span>
+      {sel && <svg viewBox="0 0 20 20" className="size-4 shrink-0" aria-hidden="true"><path d="m5 10.5 3.2 3L15 6.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+    </button>
   );
 }

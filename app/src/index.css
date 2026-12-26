@@ -22,5 +22,6 @@ body { background: var(--color-beige); color: var(--color-navy); -webkit-tap-hig
 
 /* Edge/IE draw their own eye button in password boxes; the login has its own Show button */
 .pw-input::-ms-reveal, .pw-input::-ms-clear { display: none; }
+.thin-scroll { scrollbar-width: thin; scrollbar-color: var(--color-sky-300) transparent; }
 @keyframes pop { from { opacity: 0; scale: 0.97; } to { opacity: 1; scale: 1; } }
 @keyframes bgzoom { from { transform: scale(1); } to { transform: scale(1.04); } }
